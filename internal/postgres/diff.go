@@ -147,15 +147,15 @@ func DiffColumns(sourceCols, branchCols []ColumnInfo) []ColumnDiff {
 		}
 
 		seen[branchColumn.Name] = struct{}{}
-		switch {
-		case sourceColumn.DataType != branchColumn.DataType:
+		if sourceColumn.DataType != branchColumn.DataType {
 			diffs = append(diffs, ColumnDiff{
 				Name:    branchColumn.Name,
 				Status:  "type_changed",
 				OldType: sourceColumn.DataType,
 				NewType: branchColumn.DataType,
 			})
-		case sourceColumn.IsNullable != branchColumn.IsNullable:
+		}
+		if sourceColumn.IsNullable != branchColumn.IsNullable {
 			diffs = append(diffs, ColumnDiff{
 				Name:   branchColumn.Name,
 				Status: "nullability_changed",

@@ -131,6 +131,29 @@ func TestDiffColumnsDetectsAddedDroppedTypeAndNullabilityChanges(t *testing.T) {
 	}
 }
 
+func TestDiffColumnsDetectsSimultaneousTypeAndNullabilityChange(t *testing.T) {
+	diffs := DiffColumns(
+		[]ColumnInfo{
+			{Name: "amount", DataType: "integer", IsNullable: "YES"},
+		},
+		[]ColumnInfo{
+			{Name: "amount", DataType: "numeric", IsNullable: "NO"},
+		},
+	)
+
+	if len(diffs) != 2 {
+		t.Fatalf("expected 2 diffs, got %d: %+v", len(diffs), diffs)
+	}
+
+	if diffs[0].Name != "amount" || diffs[0].Status != "type_changed" || diffs[0].OldType != "integer" || diffs[0].NewType != "numeric" {
+		t.Fatalf("unexpected type diff: %+v", diffs[0])
+	}
+
+	if diffs[1].Name != "amount" || diffs[1].Status != "nullability_changed" {
+		t.Fatalf("unexpected nullability diff: %+v", diffs[1])
+	}
+}
+
 func TestGetIndexesReturnsSortedIndexNames(t *testing.T) {
 	ctx := context.Background()
 	container, conn, _ := startPostgresContainer(t, ctx)

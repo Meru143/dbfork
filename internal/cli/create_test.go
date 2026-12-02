@@ -187,9 +187,13 @@ func TestStartCreateSpinnerWritesOutput(t *testing.T) {
 	stop := startCreateSpinner(&output)
 	time.Sleep(150 * time.Millisecond)
 	stop()
+	stop()
 
 	if output.Len() == 0 {
 		t.Fatal("expected spinner output to be written")
+	}
+	if !strings.HasSuffix(output.String(), "\r") {
+		t.Fatalf("expected spinner stop to flush carriage return before returning, got %q", output.String())
 	}
 }
 
