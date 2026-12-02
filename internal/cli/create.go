@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sync"
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
@@ -172,10 +173,13 @@ func runCreate(ctx context.Context, deps createDeps, branchName, sourceOverride 
 
 func startCreateSpinner(output io.Writer) func() {
 	done := make(chan struct{})
+	stopped := make(chan struct{})
+	var stopOnce sync.Once
 	style := lipgloss.NewStyle().Foreground(lipgloss.Color("11"))
 	frames := []string{"|", "/", "-", `\`}
 
 	go func() {
+		defer close(stopped)
 		ticker := time.NewTicker(100 * time.Millisecond)
 		defer ticker.Stop()
 
@@ -193,6 +197,9 @@ func startCreateSpinner(output io.Writer) func() {
 	}()
 
 	return func() {
-		close(done)
+		stopOnce.Do(func() {
+			close(done)
+			<-stopped
+		})
 	}
 }
